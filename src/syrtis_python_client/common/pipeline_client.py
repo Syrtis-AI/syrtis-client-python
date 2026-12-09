@@ -71,7 +71,7 @@ class PipelineClient:
                 return run
             if time.monotonic() >= until:
                 raise PipelineRunError(f"The run {run_id} did not settle in {timeout} seconds.", run)
-            time.sleep(max(0, interval))
+            time.sleep(max(1, interval))
 
     def fetch_artifacts(
         self,

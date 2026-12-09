@@ -4,6 +4,8 @@ from typing import Any
 
 import pytest
 
+from syrtis_python_client.common import pipeline_client as pipeline_client_module
+
 from syrtis_python_client.common.pipeline_client import PipelineClient
 from syrtis_python_client.common.pipeline_run_error import PipelineRunError
 
@@ -28,6 +30,12 @@ class _Api:
         if (params or {}).get("after") is None:
             return {"type": "success", "data": {"items": [{"id": "a1", "key": "debate-1", "type": "content/object", "value": {"turns": []}, "readable": True}, {"id": "a2", "key": "other", "type": "content/object", "value": {}, "readable": True}], "next": "a2"}}
         return {"type": "success", "data": {"items": [{"id": "a3", "key": "debate-2", "type": "process/error", "value": {"message": "x"}, "readable": True}], "next": None}}
+
+
+@pytest.fixture(autouse=True)
+def _no_wait(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A run asked again without waiting the second between two asks.
+    monkeypatch.setattr(pipeline_client_module.time, "sleep", lambda seconds: None)
 
 
 def test_contents_sent_are_read_back_by_their_keys_every_page_read() -> None:
