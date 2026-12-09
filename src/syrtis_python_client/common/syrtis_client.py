@@ -6,6 +6,7 @@ from urllib import parse, request
 
 from syrtis_python_client.common.entity_schemas import get_entity_schemas
 from syrtis_python_client.common.generated_repositories import generated_repositories
+from syrtis_python_client.common.pipeline_client import PipelineClient
 
 
 class SyrtisClient:
@@ -24,6 +25,15 @@ class SyrtisClient:
         self.base_url = f"{normalized_host}api/{version}/"
         self.api_key = api_key
         self._repositories: dict[type[Any], Any] = {}
+        self._pipelines: PipelineClient | None = None
+
+    def pipelines(self) -> PipelineClient:
+        """Contents sent to a pipeline, what it makes of them read back
+        (PipelineClient): a run asked, followed, its steps read."""
+        if self._pipelines is None:
+            self._pipelines = PipelineClient(self)
+
+        return self._pipelines
 
     def get_entity_schemas(self) -> dict[str, dict[str, Any]]:
         return get_entity_schemas()
